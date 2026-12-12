@@ -1,1 +1,41 @@
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
 This PC.lnk
+
+# Logs
+*.log
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Trained machine learning models
+models/*.joblib
+
+# Downloaded source datasets
+data/raw/
+
+# Generated Bank Marketing datasets
+data/bank_marketing/*_data.csv
+data/bank_marketing/*_labels.csv

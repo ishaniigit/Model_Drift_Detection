@@ -4,9 +4,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
-# --------------------------------------------------
-# PAGE CONFIGURATION
-# --------------------------------------------------
 
 st.set_page_config(
     page_title="ML Model Monitoring",
@@ -14,9 +11,6 @@ st.set_page_config(
 )
 
 
-# --------------------------------------------------
-# CUSTOM STYLING
-# --------------------------------------------------
 
 st.markdown("""
 <style>
@@ -127,9 +121,7 @@ div[data-testid="stDataFrame"] {
 """, unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# CUSTOM HEADING FUNCTIONS
-# --------------------------------------------------
+
 
 def section_title(text):
     st.markdown(f"## {text}")
@@ -139,9 +131,6 @@ def subsection_title(text):
     st.markdown(f"### {text}")
 
 
-# --------------------------------------------------
-# LOAD DATA
-# --------------------------------------------------
 
 @st.cache_data
 def load_data():
@@ -168,9 +157,7 @@ def load_data():
 drift, performance, reference, production = load_data()
 
 
-# --------------------------------------------------
-# HEADER
-# --------------------------------------------------
+#header
 
 st.markdown("""
 <div class="dashboard-header">
@@ -184,10 +171,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# SIDEBAR
-# --------------------------------------------------
-
+#sidebar
 st.sidebar.markdown("## MONITORING")
 st.sidebar.markdown("---")
 
@@ -210,11 +194,7 @@ st.sidebar.markdown("---")
 st.sidebar.caption("ML Model Monitoring Platform")
 st.sidebar.caption("California Housing Dataset")
 
-
-# --------------------------------------------------
-# MONITORING OVERVIEW
-# --------------------------------------------------
-
+#monitoring
 section_title("Monitoring Overview")
 
 st.markdown(
@@ -258,11 +238,7 @@ with col4:
 
 st.divider()
 
-
-# --------------------------------------------------
-# DATA QUALITY MONITORING
-# --------------------------------------------------
-
+#data quality 
 section_title("Data Quality Monitoring")
 
 st.markdown(
@@ -363,10 +339,7 @@ st.caption(
 
 st.divider()
 
-
-# --------------------------------------------------
-# DATA DRIFT DETECTION
-# --------------------------------------------------
+#data drift detection
 
 section_title("Data Drift Detection")
 
@@ -382,7 +355,7 @@ subsection_title("Unified Drift Report")
 
 display_drift = drift.copy()
 
-# Format p-values
+#format p values
 for column in [
     "KS P-value",
     "KS Adjusted P-value"
@@ -403,7 +376,7 @@ st.dataframe(
 )
 
 
-# PSI chart
+#PSI chart
 subsection_title("Population Stability Index")
 
 fig, ax = plt.subplots(figsize=(11, 4))
@@ -456,10 +429,8 @@ st.caption(
 st.divider()
 
 
-# --------------------------------------------------
-# FEATURE DISTRIBUTION ANALYSIS
-# --------------------------------------------------
 
+#feature distribution comparison 
 section_title("Feature Distribution Analysis")
 
 st.markdown(
@@ -472,33 +443,78 @@ st.markdown(
 
 selected_feature = st.selectbox(
     "Choose a feature to investigate",
-    reference.columns
+    options=list(reference.columns),
+    key="distribution_feature"
 )
 
 fig, ax = plt.subplots(figsize=(10, 4))
 
-ax.hist(
-    reference[selected_feature],
-    bins=30,
-    alpha=0.55,
-    density=True,
-    label="Reference"
-)
+if pd.api.types.is_numeric_dtype(reference[selected_feature]):
 
-ax.hist(
-    production[selected_feature],
-    bins=30,
-    alpha=0.55,
-    density=True,
-    label="Production"
-)
+    # Numerical feature comparison
+    ax.hist(
+        reference[selected_feature].dropna(),
+        bins=30,
+        alpha=0.55,
+        density=True,
+        label="Reference"
+    )
+
+    ax.hist(
+        production[selected_feature].dropna(),
+        bins=30,
+        alpha=0.55,
+        density=True,
+        label="Production"
+    )
+
+    ax.set_ylabel("Density")
+    ax.set_xlabel(selected_feature)
+
+else:
+
+    #categorical feature comparison
+    reference_counts = (
+        reference[selected_feature]
+        .value_counts(normalize=True)
+    )
+
+    production_counts = (
+        production[selected_feature]
+        .value_counts(normalize=True)
+    )
+
+    categories = sorted(
+        set(reference_counts.index)
+        | set(production_counts.index)
+    )
+
+    comparison = pd.DataFrame({
+        "Reference": reference_counts.reindex(
+            categories, fill_value=0
+        ),
+        "Production": production_counts.reindex(
+            categories, fill_value=0
+        )
+    })
+
+    comparison.plot(
+        kind="bar",
+        ax=ax,
+        width=0.8
+    )
+
+    ax.set_ylabel("Proportion")
+    ax.set_xlabel(selected_feature)
+
+    ax.tick_params(
+        axis="x",
+        rotation=30
+    )
 
 ax.set_title(
     f"Distribution Comparison: {selected_feature}"
 )
-
-ax.set_xlabel(selected_feature)
-ax.set_ylabel("Density")
 
 ax.legend(frameon=False)
 
@@ -511,9 +527,22 @@ st.pyplot(fig)
 plt.close(fig)
 
 
-# --------------------------------------------------
-# MODEL PERFORMANCE MONITORING
-# --------------------------------------------------
+if "Feature" in drift.columns and "PSI Score" in drift.columns:
+
+    selected_result = drift[
+        drift["Feature"] == selected_feature
+    ]
+
+    if not selected_result.empty:
+
+        psi_score = selected_result.iloc[0]["PSI Score"]
+
+        st.metric(
+            "Selected Feature PSI",
+            f"{psi_score:.4f}"
+        )
+
+
 
 st.divider()
 
@@ -538,7 +567,7 @@ st.dataframe(
     hide_index=True
 )
 
-# Extract performance metrics
+#extract performance metrics 
 mae = performance.loc[
     performance["Metric"] == "MAE"
 ].iloc[0]
@@ -552,7 +581,7 @@ r2 = performance.loc[
 ].iloc[0]
 
 
-# Performance metric cards
+#performance metric cards
 p1, p2, p3 = st.columns(3)
 
 with p1:
@@ -580,10 +609,7 @@ with p3:
     )
 
 
-# --------------------------------------------------
-# MONITORING SUMMARY
-# --------------------------------------------------
-
+#summary
 st.divider()
 
 section_title("Monitoring Summary")
@@ -608,10 +634,7 @@ st.info(
 )
 
 
-# --------------------------------------------------
-# FOOTER
-# --------------------------------------------------
-
+#footer
 st.markdown("---")
 
 st.caption(
