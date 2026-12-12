@@ -1,0 +1,9 @@
+Feature,KS Statistic,KS P-value,KS Adjusted P-value,KS Drift Detected,PSI Score,PSI Status,Combined Assessment
+MedInc,0.3078992248062016,5.914013736992243e-146,2.365605494796897e-145,True,0.517071738449057,Significant change,Both methods indicate change
+HouseAge,0.25320736434108526,2.4965002105122237e-98,6.657333894699264e-98,True,0.47745869636453514,Significant change,Both methods indicate change
+AveRooms,0.4364903100775194,4.629644611965261e-298,3.703715689572209e-297,True,1.1169929478839016,Significant change,Both methods indicate change
+AveBedrms,0.011718992248062027,0.9679349459276757,0.9999455273537526,False,0.0015832295955458802,No significant change,No significant change indicated
+Population,0.0076143410852713145,0.9999455273537526,0.9999455273537526,False,0.0011565198792139254,No significant change,No significant change indicated
+AveOccup,0.014751937984496144,0.836805159142689,0.9999455273537526,False,0.00433692603973338,No significant change,No significant change indicated
+Latitude,0.021259689922480507,0.4049502306197998,0.8099004612395996,False,0.002836263023500289,No significant change,No significant change indicated
+Longitude,0.01942441860465116,0.5203746247205605,0.8325993995528969,False,0.003325852406725782,No significant change,No significant change indicated

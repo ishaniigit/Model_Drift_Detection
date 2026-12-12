@@ -1,0 +1,9 @@
+Feature,PSI Score,Status
+MedInc,0.517071738449057,Significant change
+HouseAge,0.47745869636453514,Significant change
+AveRooms,1.1169929478839016,Significant change
+AveBedrms,0.0015832295955458802,No significant change
+Population,0.0011565198792139254,No significant change
+AveOccup,0.00433692603973338,No significant change
+Latitude,0.002836263023500289,No significant change
+Longitude,0.003325852406725782,No significant change
