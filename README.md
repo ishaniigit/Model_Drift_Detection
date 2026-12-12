@@ -1,52 +1,37 @@
 # ML Model Monitoring & Drift Detection Platform
 
-A python based platform for monitoring machine learning models through data quality checks, data drift detection, and model performance evaluation.
+A python based platform for monitoring machine learning models through data quality checks, numerical and categorical drift detection, statistical testing, and model performance evaluation.
 
-The project explores how changes in incoming data can affect machine learning systems and how monitoring techniques can help identify these changes.
-
-**Status:** Under development — preparing for community collaboration.
+**Project status:** Under development — preparing for community collaboration.
 
 ## Overview
 
-Machine learning models are trained on historical datasets, but real-world data can change over time. These changes may cause a model's predictions to become less reliable.
+Machine learning models operate on data that can change over time. Changes in feature distributions may affect model reliability and predictive performance.
 
-This project implements a monitoring workflow to:
-
-- Compare reference and production datasets.
-- Identify numerical and categorical feature drift.
-- Detect distribution changes using statistical methods.
-- Check datasets for quality issues.
-- Compare model performance across datasets.
-- Visualize monitoring results through a Streamlit interface.
+This project explores a monitoring workflow that compares reference and production datasets to identify data quality issues, distribution changes, and potential performance degradation.
 
 ## Features
 
-### 1. Data Quality Monitoring
+### Data Quality Monitoring
 
-Checks datasets for:
+- Missing value detection.
+- Duplicate record detection.
+- Infinite value detection.
+- Schema consistency checks.
+- Reference and production dataset comparison.
 
-- Missing values.
-- Duplicate records.
-- Infinite values.
-- Structural and data type inconsistencies.
-- Reference and production dataset compatibility.
+### Data Drift Detection
 
-### 2. Data Drift Detection
-
-The platform explores multiple statistical techniques:
-
-| Technique | Purpose |
+| Method | Purpose |
 |---|---|
 | Kolmogorov Smirnov (KS) test | Detects distribution differences in numerical features. |
 | Population Stability Index (PSI) | Measures changes in feature distributions. |
 | Categorical PSI | Measures distribution changes in categorical features. |
 | Benjamini Hochberg correction | Adjusts numerical KS test results for multiple comparisons. |
 
-PSI thresholds are configurable or heuristic indicators, not universal statistical rules.
+PSI thresholds are heuristic indicators and may require domain specific calibration.
 
-### 3. Model Performance Monitoring
-
-Supports comparing evaluation metrics between reference and production datasets.
+### Model Performance Monitoring
 
 **Regression metrics**
 - Mean Absolute Error (MAE)
@@ -60,37 +45,64 @@ Supports comparing evaluation metrics between reference and production datasets.
 - F1 Score
 - ROC AUC
 
-Performance monitoring requires corresponding labels for the datasets being evaluated.
+Performance evaluation requires corresponding labels for reference and production datasets.
 
-### 4. Interactive Dashboard
+### Interactive Dashboards
 
-A Streamlit application allows users to upload reference and production CSV files, select features, run drift detection, inspect results, and visualize feature distributions.
+The project includes two Streamlit applications:
+
+**1. Preconfigured monitoring dashboard — `app.py`**
+
+Displays the California Housing experiment, including:
+- Monitoring overview.
+- Data quality metrics.
+- Unified drift report.
+- PSI visualization.
+- Feature distribution comparison.
+- Regression performance results.
+
+Requires the experiment's generated CSV files.
+
+**2. Upload-based dashboard — `app_upload.py`**
+
+Allows users to:
+- Upload reference and production CSV datasets.
+- Select features for monitoring.
+- Configure statistical significance settings.
+- Run data quality and drift checks.
+- Explore drift reports and visualizations.
 
 ## Experiments
 
-The project currently explores two datasets.
+### 1. California Housing — Regression
 
-### California Housing — Regression
-
-- Dataset: California Housing dataset from scikit-learn.
+- Dataset: California Housing from scikit-learn.
 - Model: Random Forest Regressor.
-- Task: Predicting median house values.
-- Monitoring: Numerical drift, data quality, and regression performance.
-- Data simulation: Controlled feature shifts to study the behaviour of drift detection methods.
+- Task: Predict median house values.
+- Monitoring: Numerical drift, data quality and regression performance.
+- Simulation: Controlled feature distribution changes.
 
-The production dataset is simulated. Its performance results should therefore be interpreted as experimental results rather than evidence of real-world production degradation.
+The production simulator introduces controlled shifts in selected features to study how drift detection methods respond.
 
-### Bank Marketing — Classification
+Production labels are proxy labels inherited from the original dataset. Therefore, the performance comparison is experimental and should not be interpreted as evidence of actual production degradation.
+
+### 2. Bank Marketing — Classification
 
 - Dataset: UCI Bank Marketing — `bank-additional-full.csv`.
 - Model: Random Forest Classifier.
-- Task: Predicting whether a client subscribes to a term deposit.
-- Monitoring: Numerical and categorical drift, data quality, and classification performance.
-- Evaluation: Reference validation and a separate production dataset.
+- Task: Predict whether a client subscribes to a term deposit.
+- Monitoring: Numerical and categorical drift, data quality and classification performance.
 
-The classification experiment excludes the `duration` feature to avoid target leakage when modelling predictions made before a marketing call.
+The classification pipeline includes:
+- Median imputation for numerical features.
+- Most frequent imputation for categorical features.
+- One hot encoding.
+- Random Forest classification.
+- Stratified reference validation.
 
-The experiments use different evaluation setups, so their results should not be compared directly.
+The `duration` feature is excluded because it is only known after the call and could introduce target leakage in a precall prediction task.
+
+Reference validation and production performance use different evaluation datasets. Performance differences should not automatically be attributed to data drift.
 
 ## Project Structure
 
@@ -126,13 +138,13 @@ Model_Drift_Detection/
     └── bank_marketing_performance.py
 ```
 
-Generated datasets, model files, and monitoring reports are not all committed to the repository. Some are created by running the project scripts.
+Generated datasets, reports and trained model files are not all stored in Git. They are produced locally by the experiment scripts.
 
 ## Getting Started
 
 ### Prerequisites
 
-- Python 3.10 or later (verify compatibility with the dependencies).
+- Python 3.10 or later (compatibility with other versions has not yet been verified).
 - Git.
 - pip.
 
@@ -145,14 +157,14 @@ cd Model_Drift_Detection
 
 ### 2. Create a virtual environment
 
-**Windows:**
+**Windows PowerShell**
 
 ```powershell
 python -m venv venv
-venv\Scripts\activate
+venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
+**macOS / Linux**
 
 ```bash
 python -m venv venv
@@ -162,88 +174,132 @@ source venv/bin/activate
 ### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 4. Run the interactive dashboard
+## Running the Dashboards
+
+### Upload-based dashboard
 
 ```bash
 streamlit run app_upload.py
 ```
 
-Upload a reference dataset and a production dataset in CSV format to explore the monitoring workflow.
+Upload your reference and production CSV files through the application.
+
+### California Housing dashboard
+
+```bash
+streamlit run app.py
+```
+
+This dashboard requires the previously generated California Housing experiment files under `data/reference/` and `data/production/`.
 
 ## Running the Experiments
 
-The repository contains separate scripts for the California Housing and Bank Marketing experiments.
-
-### Bank Marketing
-
-Prepare the datasets:
-
-```bash
-python src/prepare_bank_data.py
-```
-
-Generate the classification performance report:
-
-```bash
-python src/bank_marketing_performance.py
-```
-
 ### California Housing
 
-Train the baseline model:
+Run scripts from the project root directory.
+
+1. Train the baseline model and generate reference data:
 
 ```bash
 python src/train.py
 ```
 
-Generate production data:
+2. Generate simulated production data:
 
 ```bash
 python src/data_simulator.py
 ```
 
-Run drift detection and performance monitoring using the corresponding scripts in `src/`.
+3. Generate production labels:
 
-**Note:** Run scripts from the project root directory. Scripts that depend on generated datasets or trained models must be run after their prerequisites have been generated.
+```bash
+python src/generate_production_labels.py
+```
+
+4. Run drift detection, PSI calculation, unified reporting and performance monitoring using the corresponding scripts:
+
+```bash
+python src/drift_detection.py
+python src/psi_detection.py
+python src/unified_drift_report.py
+python src/performance_monitoring.py
+```
+
+Generate visualizations using:
+
+```bash
+python src/visualize_drift.py
+```
+
+### Bank Marketing
+
+Download the UCI Bank Marketing `bank-additional-full.csv` dataset and place it inside:
+
+```text
+data/raw/bank-additional-full.csv
+```
+
+Prepare reference and production datasets:
+
+```bash
+python src/prepare_bank_data.py
+```
+
+Train and evaluate the classification model:
+
+```bash
+python src/bank_marketing_performance.py
+```
+
+The generated datasets and performance report are saved under `data/bank_marketing/`.
 
 ## Testing
 
-Run the monitoring engine tests using the test instructions provided in the repository. The test suite is under development.
+The current monitoring engine smoke test can be executed with:
+
+```bash
+python test_engine.py
+```
+
+It loads the California Housing reference and production datasets, performs data quality checks, runs drift detection, and prints the monitoring report.
+
+This is currently an execution-based smoke test rather than a comprehensive automated unit-test suite.
 
 ## Current Limitations
 
-- Experiments currently use public datasets and controlled data simulations.
+- Experiments use public datasets and controlled simulations.
 - PSI thresholds are heuristic and may need domain specific calibration.
 - Statistical drift does not necessarily imply model performance degradation.
-- Performance monitoring depends on the availability of ground truth labels.
-- Production monitoring with live data sources and automated alerting is not yet implemented.
-- The dashboard and monitoring workflows are still evolving.
+- Performance monitoring requires ground truth labels.
+- California Housing production labels are proxy labels.
+- The Bank Marketing experiment uses a separate production holdout and reference validation split.
+- Live production data integration, automated alerting and continuous monitoring are not yet implemented.
+- Testing coverage is still being expanded.
 
 ## Contributing
 
-Community feedback, testing, documentation improvements, bug reports, and feature suggestions are welcome.
+Community feedback, testing, documentation improvements, bug reports and feature suggestions are welcome.
 
-Potential areas for collaboration include:
+Potential areas for collaboration:
 
-- Additional drift detection methods.
+- Additional statistical drift detection methods.
 - Improved categorical and numerical monitoring.
 - Model performance monitoring.
-- Dashboard improvements.
+- Dashboard enhancements.
 - Automated testing.
 - Documentation and reproducibility.
 - Real monitoring use cases.
 
-Please open an issue to discuss a proposed change before beginning substantial work.
+Please open an issue to discuss substantial changes before submitting a pull request.
 
-Contribution guidelines and licensing information will be added before the project formally opens for open-source contributions.
 
 ## License
 
-A license has not yet been selected. Until a license is added, the repository should not be treated as an open-source project or assumed to grant permission to reuse, modify, or redistribute its code.
+No open-source license has been selected yet. Until a license is added, the repository should not be assumed to grant permission to reuse, modify or redistribute its code.
 
 ---
 
-**Built as a learning and collaborative engineering project exploring machine learning model monitoring and reliability.**
+Built as a collaborative engineering project exploring machine learning model monitoring and reliability.
