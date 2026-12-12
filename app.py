@@ -639,5 +639,5 @@ st.markdown("---")
 
 st.caption(
     "ML Model Monitoring & Drift Detection Platform | "
-    "Python • Scikit-learn • Pandas • SciPy • Streamlit"
+    "Python * Scikit-learn * Pandas * SciPy * Streamlit"
 )
