@@ -216,9 +216,9 @@ Run the monitoring engine tests using the test instructions provided in the repo
 ## Current Limitations
 
 - Experiments currently use public datasets and controlled data simulations.
-- PSI thresholds are heuristic and may need domain-specific calibration.
+- PSI thresholds are heuristic and may need domain specific calibration.
 - Statistical drift does not necessarily imply model performance degradation.
-- Performance monitoring depends on the availability of ground-truth labels.
+- Performance monitoring depends on the availability of ground truth labels.
 - Production monitoring with live data sources and automated alerting is not yet implemented.
 - The dashboard and monitoring workflows are still evolving.
 
